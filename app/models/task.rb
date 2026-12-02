@@ -173,8 +173,14 @@ class Task < ActiveRecord::Base
   def taskable_path
     return false if self.taskable.nil?
 
-    path = eval("Rails.application.routes.url_helpers.#{self.taskable.class.base_class.name.underscore}_path(id: '#{self.taskable.object_key}')")
     begin
+      base = self.taskable.class.base_class.name
+      # the asset base class is served by the inventory routes, as in
+      # NestedResourceController#get_resource_url and KeywordSearchIndex#name
+      helper = (base == Rails.application.config.asset_base_class_name ? 'inventory' : base.underscore) + '_path'
+      return false unless Rails.application.routes.url_helpers.respond_to?(helper)
+
+      path = Rails.application.routes.url_helpers.public_send(helper, id: self.taskable.object_key)
       Rails.application.routes.recognize_path(path)
     rescue
       return false
