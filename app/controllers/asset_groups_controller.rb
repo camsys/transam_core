@@ -68,10 +68,9 @@ class AssetGroupsController < OrganizationAwareController
       if params[:use_cached_assets] == "1"
         # Populate the asset group from the cached results
         cache_key = AssetsController::INDEX_KEY_LIST_VAR
-        assets = Asset.where(object_key: get_cached_objects(cache_key))
+        assets = TransamAsset.where(object_key: get_cached_objects(cache_key))
         assets.each do |asset|
-          a = Asset.get_typed_asset(asset)
-          @asset_group.assets << a
+          @asset_group.assets << asset
         end
         # clear out the cached items once they're in a group
         clear_cached_objects(cache_key)
