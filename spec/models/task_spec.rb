@@ -73,4 +73,66 @@ RSpec.describe Task, :type => :model do
     expect(test_task.send_reminder).to be true
     expect(test_task.complete_by.to_date).to eq(Date.today + 1.week)
   end
+
+  describe '#taskable_path' do
+    it 'returns false when there is no taskable' do
+      expect(test_task.taskable).to be_nil
+      expect(test_task.taskable_path).to be false
+    end
+
+    it 'maps an asset taskable to the inventory route' do
+      asset = create(:buslike_asset)
+      task = create(:task, :taskable => asset)
+
+      path = task.taskable_path
+      expect(path).to eq("/inventory/#{asset.object_key}")
+      expect(Rails.application.routes.recognize_path(path)).to eq({:controller => 'assets', :action => 'show', :id => asset.object_key})
+    end
+
+    describe 'when the configured asset base class is another class' do
+      before(:each) do
+        allow(Rails.application.config).to receive(:asset_base_class_name).and_return('User')
+      end
+
+      it 'maps that class to the inventory route' do
+        user = create(:admin)
+        task = create(:task, :taskable => user)
+
+        expect(task.taskable_path).to eq("/inventory/#{user.object_key}")
+      end
+
+      it 'no longer maps an asset taskable, and returns false' do
+        task = create(:task, :taskable => create(:buslike_asset))
+
+        expect(task.taskable_path).to be false
+      end
+    end
+
+    it 'returns the route of a non-asset taskable whose helper exists' do
+      user = create(:admin)
+      task = create(:task, :taskable => user)
+
+      expect(task.taskable_path).to eq("/users/#{user.object_key}")
+    end
+
+    it 'returns false, without raising, for a taskable whose helper does not exist' do
+      # AssetEvent has an object_key but no asset_event_path: its routes are
+      # nested under inventory or declared with :only => []
+      event = create(:asset_event)
+      task = create(:task, :taskable => event)
+
+      expect(Rails.application.routes.url_helpers.respond_to?('asset_event_path')).to be false
+      expect { task.taskable_path }.not_to raise_error
+      expect(task.taskable_path).to be false
+    end
+
+    it 'returns false, without raising, for a taskable with no object_key' do
+      # a User, so the helper exists and only the missing object_key is under test
+      task = create(:task, :taskable => create(:admin))
+      task.taskable.object_key = nil
+
+      expect { task.taskable_path }.not_to raise_error
+      expect(task.taskable_path).to be false
+    end
+  end
 end

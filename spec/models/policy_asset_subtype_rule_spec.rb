@@ -109,6 +109,25 @@ RSpec.describe PolicyAssetSubtypeRule, :type => :model do
     end
   end
 
+  # TTPLAT-3113: core's default counts surviving TransamAsset rows by organization
+  # and subtype only. transam_transit overrides it with a fuel-aware count.
+  describe '#used_by_assets?' do
+    let(:org_ids) { [test_rule.policy.organization_id] }
+
+    it 'is true when an asset of the subtype exists in one of the organizations' do
+      create(:transam_asset, :organization => test_rule.policy.organization, :asset_subtype => test_rule.asset_subtype)
+      expect(test_rule.used_by_assets?(org_ids)).to be true
+    end
+    it 'is false when the only asset of the subtype is in another organization' do
+      create(:transam_asset, :asset_subtype => test_rule.asset_subtype)
+      expect(test_rule.used_by_assets?(org_ids)).to be false
+    end
+    it 'is false when the organization has assets of other subtypes only' do
+      create(:transam_asset, :organization => test_rule.policy.organization)
+      expect(test_rule.used_by_assets?(org_ids)).to be false
+    end
+  end
+
   it '.to_s' do
     expect(test_rule.to_s).to eq("#{test_rule.asset_subtype.asset_type}: #{test_rule.asset_subtype}")
   end

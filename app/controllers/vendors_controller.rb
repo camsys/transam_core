@@ -130,7 +130,7 @@ class VendorsController < OrganizationAwareController
     if @vendor.destroy
       redirect_to vendors_url, notice: 'Vendor was successfully destroyed.'
     else
-      redirect_to @vendor, notice: 'Vendor cannot be destroyed as there are assets and expenditures associated with it.'
+      redirect_to @vendor, notice: 'Vendor cannot be destroyed as there are assets associated with it.'
     end
   end
 
