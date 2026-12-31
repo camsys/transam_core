@@ -128,7 +128,7 @@ class PoliciesController < OrganizationAwareController
     rule = @policy.policy_asset_subtype_rules.find(params[:rule])
     if rule.nil?
       notify_user_immediately "Can't find the rule in policy #{@policy}", "warning"
-    elsif Asset.where(organization_id: @policy.organization_id, asset_subtype_id: rule.asset_subtype_id, fuel_type_id: rule.fuel_type_id).count > 0
+    elsif rule.used_by_assets?([@policy.organization_id])
       notify_user_immediately "Can't remove a default rule being used from #{@policy}", "warning"
     else
       if rule.try(:parent_rule_can_destroy?)

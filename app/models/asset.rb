@@ -125,9 +125,6 @@ class Asset < ActiveRecord::Base
   belongs_to :creator, -> { unscope(where: :active) }, :class_name => "User", :foreign_key => :created_by_id
   belongs_to :updator, -> { unscope(where: :active) }, :class_name => "User", :foreign_key => :updated_by_id
 
-  # Has been tagged by the user
-  has_many    :asset_tags
-  has_many    :users, :through => :asset_tags
 
   # Validations on associations
   validates     :organization_id,     :presence => true

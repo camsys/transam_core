@@ -12,7 +12,8 @@ class AssetsController < AssetAwareController
   before_action :update_vendor_param,  :only => [:create, :update]
 
   # Lock down the controller
-  authorize_resource only: [:index, :show, :new, :create, :edit, :update, :destroy]
+  # TTPLAT-3132: index, new and create have no @asset, so name their class; cancancan would otherwise derive Asset.
+  authorize_resource class: Rails.application.config.asset_base_class_name, only: [:index, :show, :new, :create, :edit, :update, :destroy]
 
   STRING_TOKENIZER          = '|'
 

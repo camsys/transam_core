@@ -66,7 +66,7 @@ class InventoryUpdatesFileHandler < AbstractFileHandler
           asset_tag   = cells[ASSET_TAG_COL].to_s
 
           Rails.logger.debug "  Processing row #{row}. Asset ID = '#{object_key}', Subtype = '#{subtype_str}', Asset Tag = '#{asset_tag}'"
-          asset = Asset.find_by('organization_id = ? AND object_key = ?', organization.id, object_key)
+          asset = TransamAsset.find_by('organization_id = ? AND object_key = ?', organization.id, object_key)
 
           # Attempt to find the asset
           # complain if we cant find it
@@ -96,7 +96,7 @@ class InventoryUpdatesFileHandler < AbstractFileHandler
           has_new_event = false
 
           # If all the validations have passed, type the asset
-          asset = Asset.get_typed_asset(asset)
+          asset = TransamAsset.get_typed_asset(asset)
 
           #---------------------------------------------------------------------
           # Service Status

@@ -54,4 +54,49 @@ RSpec.describe AssetGroupsController, :type => :controller do
     expect(AssetGroup.find_by(:object_key => test_group.object_key)).to be nil
   end
 
+  # TTPLAT-3132: creating a group from the cached inventory list looks the
+  # assets up through TransamAsset, not the legacy Asset class, and adds the
+  # TransamAsset records themselves. The cache is written the way
+  # TransamController#cache_objects writes it: a list of object keys under the
+  # signed-in user's key.
+  #
+  # Hiding Asset: hide_const alone is not enough in the dummy app. The classic
+  # autoloader still finds app/models/asset.rb and raises LoadError. Blocking
+  # the file lookup as well gives the NameError that production raises once
+  # asset.rb is gone.
+  describe 'POST create from the cached asset list' do
+
+    def hide_legacy_asset
+      hide_const('Asset')
+      allow(ActiveSupport::Dependencies).to receive(:search_for_file).and_wrap_original do |m, path_suffix|
+        path_suffix == 'asset' ? nil : m.call(path_suffix)
+      end
+    end
+
+    # Created before Asset is hidden, so only the controller runs without it.
+    let!(:cached_assets) { create_list(:buslike_asset, 2, :organization => test_group.organization) }
+
+    before do
+      cache_key = "%06d:%s" % [subject.current_user.id, AssetsController::INDEX_KEY_LIST_VAR]
+      Rails.cache.write(cache_key, cached_assets.map(&:object_key))
+    end
+
+    shared_examples 'group from cached survivors' do
+      it 'adds both cached survivor assets to the new group' do
+        post :create, params: {use_cached_assets: '1', asset_group: attributes_for(:asset_group, :description => 'cached group test')}
+
+        expect(assigns(:asset_group).assets).to match_array(cached_assets)
+      end
+    end
+
+    context 'with Asset present' do
+      it_behaves_like 'group from cached survivors'
+    end
+
+    context 'with Asset hidden' do
+      before { hide_legacy_asset }
+      it_behaves_like 'group from cached survivors'
+    end
+  end
+
 end

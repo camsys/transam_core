@@ -10,6 +10,8 @@ class PolicyAssetSubtypeRule < ActiveRecord::Base
   # Include the numeric sanitizers mixin
   include TransamNumericSanitizers
   include FiscalYear
+  # Default for used_by_assets?; engines override it (see the concern)
+  include PolicyAssetSubtypeRuleAssetUsage
 
   #-----------------------------------------------------------------------------
   # Callbacks

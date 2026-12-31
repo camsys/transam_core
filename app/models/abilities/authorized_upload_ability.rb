@@ -14,10 +14,9 @@ module Abilities
       can :create,  [Upload]
 
       # can update and remove uploads as long as they are not being processed
-      # checks multi org spreadsheets based on assets linked to uploads
+      # TTPLAT-3132: no longer checks multi-org spreadsheets through the assets linked to an upload. That lookup read the legacy assets table, frozen since 2019; see the decision on TTPLAT-3132 (2026-12-08).
       can [:update, :destroy], Upload do |u|
-        asset_ids = Asset.where('organization_id IN (?) AND upload_id IS NOT NULL', organization_ids).pluck(:upload_id)
-        ((asset_ids.include? u.id) || (organization_ids.include? u.organization_id)) && ([1,3,4,5].include? u.file_status_type_id)
+        (organization_ids.include? u.organization_id) && ([1,3,4,5].include? u.file_status_type_id)
       end
 
       can :read, FileContentType

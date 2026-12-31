@@ -54,7 +54,7 @@ namespace :transam_core_data do
 
   desc "Add a default asset_subtype/fuel_type rule"
   task default_subtype_with_generic_fuel_rule_data: :environment do
-    %w(transam_core_data:default_parent_fuel_rule_to_nil transam_core_data:validate_asset_and_fuel_rules_unique transam_core_data:update_assets_without_rules).each do |cmd|
+    %w(transam_core_data:default_parent_fuel_rule_to_nil transam_core_data:validate_asset_and_fuel_rules_unique).each do |cmd|
       puts "Running #{cmd} for transam_core_data"
       Rake::Task[cmd].invoke
     end
@@ -73,52 +73,6 @@ namespace :transam_core_data do
     all_policy_asset_subtype_rules.each do |rule|
       unless rule.valid?
         puts "#{rule} with id #{rule.id} with an asset subtype of #{rule.asset_subtype} and a fuel type #{rule.fuel_type_id} failed validation. Likely due to the uniqueness constraint."
-      end
-    end
-  end
-
-  desc "Updates all assets without a policy subtype rule and force them to have a policy subtype rule"
-  task update_assets_without_rules: :environment do
-    # organizations = Organization.all
-    asset_subtypes = AssetSubtype.all
-    fuel_types = FuelType.all
-    policies = Policy.distinct
-    assets = []
-
-    asset_subtypes.each do |subtype|
-      # if Asset.get_typed_asset(subtype).respond_to? :fuel_type
-      assetType = AssetType.where(id: subtype.asset_type_id)
-      if assetType.first.class_name.constantize.new.respond_to? :fuel_type
-        fuel_types.each do |fuel|
-          policies.each do |policy|
-            assets = PolicyAssetSubtypeRule.where(policy_id: policy.id, fuel_type_id: fuel.id, asset_subtype_id: subtype.id)
-            if assets.nil? || assets.empty?
-              assets = Asset.where(organization_id: policy.organization.id, asset_subtype_id: subtype.id)
-              if !assets.nil? && assets.length > 0
-                puts "Updating rules for assets with subtype #{subtype.id}, #{policy} in #{policy.organization} for #{fuel}"
-                assets.each do |a|
-                  asset = Asset.get_typed_asset(a)
-                  if asset.fuel_type_id == fuel.id
-                    asset.check_policy_rule
-                    break
-                  end
-                end
-              end
-            end
-          end
-        end
-      else
-        policies.each do |policy|
-          assets = PolicyAssetSubtypeRule.where(policy_id: policy.id, asset_subtype_id: subtype.id)
-          if assets.nil? || assets.empty?
-            assets = Asset.where(organization_id: policy.organization.id, asset_subtype_id: subtype.id)
-            if !assets.nil? && assets.length > 0
-              puts "Updating rules for assets with subtype #{subtype.id} and organization #{policy.organization},  #{assets.length} assets had no rules."
-              a = Asset.get_typed_asset(assets.first)
-              a.check_policy_rule
-            end
-          end
-        end
       end
     end
   end

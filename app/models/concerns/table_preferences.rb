@@ -373,6 +373,7 @@ module TablePreferences
     service_vehicle:
       { 
         asset_id: 'asset_tag',
+        state_grant_identifier: 'state_grant_identifier',
         org_name: 'organizations.name',
         vin: 'serial_number',
         manufacturer: 'manufacturers.name',
@@ -404,6 +405,7 @@ module TablePreferences
     bus:
       { 
         asset_id: 'asset_tag',
+        state_grant_identifier: 'state_grant_identifier',
         org_name: 'organizations.name',
         vin: 'serial_number',
         manufacturer: 'manufacturers.name',
@@ -444,6 +446,7 @@ module TablePreferences
       },
     rail_car: { 
         asset_id: 'asset_tag',
+        state_grant_identifier: 'state_grant_identifier',
         org_name: 'organizations.name',
         vin: 'serial_number',
         manufacturer: 'manufacturers.name',
@@ -484,6 +487,7 @@ module TablePreferences
       },
     ferry: { 
         asset_id: 'asset_tag',
+        state_grant_identifier: 'state_grant_identifier',
         org_name: 'organizations.name',
         vin: 'serial_number',
         manufacturer: 'manufacturers.name',
@@ -525,6 +529,7 @@ module TablePreferences
     other_passenger_vehicle: 
       { 
         asset_id: 'asset_tag',
+        state_grant_identifier: 'state_grant_identifier',
         org_name: 'organizations.name',
         vin: 'serial_number',
         manufacturer: 'manufacturers.name',
